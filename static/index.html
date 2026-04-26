@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Expense Tracker</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="ph-fill ph-wallet header-icon"></i>
+                <h2>Insights</h2>
+            </div>
+            
+            <div class="metrics-container">
+                <div class="metric-card">
+                    <span class="metric-label">Month Spending</span>
+                    <span class="metric-value" id="month-spending">₹0.00</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Total Lifetime</span>
+                    <span class="metric-value" id="total-spending">₹0.00</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Category Split</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="sidebar-actions">
+                <button id="btn-reset-agent" class="btn-secondary"><i class="ph ph-arrows-clockwise"></i> Reset Agent</button>
+                <button id="btn-clear-chat" class="btn-secondary"><i class="ph ph-trash"></i> Clear Chat</button>
+                <button id="btn-wipe-db" class="btn-danger"><i class="ph ph-warning-circle"></i> Wipe Database</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>AI Expense Tracker</h1>
+            </header>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="upload">Upload</button>
+                <button class="tab-btn" data-tab="chat">Chat Assistant</button>
+                <button class="tab-btn" data-tab="history">History</button>
+            </div>
+
+            <div class="tab-content">
+                
+                <!-- UPLOAD TAB -->
+                <div id="tab-upload" class="tab-pane active">
+                    <h2>Process New Receipt</h2>
+                    <div class="upload-container" id="drop-zone">
+                        <i class="ph ph-upload-simple upload-icon"></i>
+                        <p>Drag & drop a receipt image here, or <strong>click to browse</strong></p>
+                        <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg" hidden>
+                    </div>
+
+                    <div id="upload-result" class="hidden result-panel">
+                        <div class="result-columns">
+                            <div class="image-preview">
+                                <img id="preview-img" src="" alt="Receipt Preview">
+                            </div>
+                            <div class="form-container">
+                                <div class="status-box" id="status-box">
+                                    <div class="spinner"></div> Analyzing receipt with AI...
+                                </div>
+                                <div id="error-box" class="error-box hidden"></div>
+                                
+                                <div id="parsed-data" class="hidden">
+                                    <div class="form-grid">
+                                        <div class="input-group">
+                                            <label>Merchant</label>
+                                            <input type="text" id="input-merchant">
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Date</label>
+                                            <input type="text" id="input-date">
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Amount</label>
+                                            <input type="number" step="0.01" id="input-total">
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Currency</label>
+                                            <input type="text" id="input-currency">
+                                        </div>
+                                        <div class="input-group full-width">
+                                            <label>Category</label>
+                                            <select id="input-category">
+                                                <option value="Food">Food</option>
+                                                <option value="Transport">Transport</option>
+                                                <option value="Shopping">Shopping</option>
+                                                <option value="Utilities">Utilities</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button id="btn-save" class="btn-primary">Confirm & Save</button>
+                                </div>
+
+                                <details class="raw-text-details">
+                                    <summary>View Scanned Text</summary>
+                                    <pre id="raw-text"></pre>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHAT TAB -->
+                <div id="tab-chat" class="tab-pane">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-messages">
+                            <!-- Messages will be injected here -->
+                            <div class="message assistant">
+                                <div class="message-content">Hello! Ask me about your spending.</div>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Ask about your spending..." autocomplete="off">
+                            <button id="btn-send-chat"><i class="ph ph-paper-plane-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY TAB -->
+                <div id="tab-history" class="tab-pane">
+                    <div class="history-container">
+                        <h2>Transaction Log</h2>
+                        <div class="table-responsive">
+                            <table class="data-table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Merchant</th>
+                                        <th>Category</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Rows injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="history-empty" class="hidden empty-state">No records found.</div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

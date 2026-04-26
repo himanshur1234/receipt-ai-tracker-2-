@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+easyocr
+ollama
+pandas
+pillow
+chromadb
+langgraph
+langchain-ollama 
+langchain-community
